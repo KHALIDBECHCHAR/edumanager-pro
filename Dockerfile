@@ -23,14 +23,17 @@ RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html/storage \
     && chmod -R 755 /var/www/html/bootstrap/cache
 
-# Configure Apache
+# Configure Apache document root
+RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/sites-available/000-default.conf
 RUN a2enmod rewrite
-COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
-# Expose port
-EXPOSE 80
+# Apache listens on PORT env variable
+RUN echo 'ServerName localhost' >> /etc/apache2/apache2.conf
 
 # Start script
 COPY docker/start.sh /start.sh
 RUN chmod +x /start.sh
+
+EXPOSE 80
+
 CMD ["/start.sh"]
